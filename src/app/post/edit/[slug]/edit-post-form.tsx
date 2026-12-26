@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { MdxPostEditor } from "@/components/mdx/mdx-post-editor";
 import { useToast } from "@/hooks/use-toast";
 import { updatePost } from "@/app/actions/posts/update-post";
+import { DeletePostButton } from "@/components/posts/delete-post-button";
+import { PostStatusBadge } from "@/components/posts/post-status-badge";
 import type { Post } from "@/types/post-types";
 import type { MdxPostMetadata } from "@/types/mdx-post";
 import {
@@ -192,13 +194,27 @@ export function EditPostForm({ postData }: { postData: Post }) {
         onToggleMetadata={setShowMetadata}
         metadataStorageKey="mdx-editor-show-metadata"
       />
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          Using metadata from the MDX content when present.
-        </p>
-        <Button type="button" onClick={handleSave} disabled={isSaving}>
-          {isSaving ? "Saving..." : "Save"}
-        </Button>
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <PostStatusBadge draft={Boolean(metadata.draft)} />
+          <p className="text-sm text-muted-foreground">
+            {metadata.draft
+              ? "This draft is hidden from the public blog."
+              : "This post is published."}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <DeletePostButton
+            slug={postData.slug}
+            title={metadata.title}
+            draft={Boolean(metadata.draft)}
+            redirectTo="/admin"
+            size="default"
+          />
+          <Button type="button" onClick={handleSave} disabled={isSaving}>
+            {isSaving ? "Saving..." : "Save"}
+          </Button>
+        </div>
       </div>
     </div>
   );

@@ -112,36 +112,28 @@ export const githubRequest = async (
     return { response, data };
   };
 
-  let { response, data } = await executeRequest(token);
-  const baseMessage = data?.message ?? "GitHub request failed.";
-  const shouldRetryUnauthenticated =
-    method === "GET" &&
-    Boolean(token) &&
-    (response.status === 401 ||
-      response.status === 403 ||
-      /bad credentials|personal access token/i.test(baseMessage));
-
-  if (shouldRetryUnauthenticated) {
-    ({ response, data } = await executeRequest(""));
-  }
+  const { response, data } = await executeRequest(token);
 
   if (response.status === 404) {
     return { status: 404 as const, data: null };
   }
 
   if (!response.ok) {
-    const retryMessage = data?.message ?? "GitHub request failed.";
-    const needsScopeHint =
-      response.status === 401 ||
-      response.status === 403 ||
-      /personal access token/i.test(retryMessage);
-    const scopeHint = needsScopeHint
-      ? "Ensure the token has repo access and Contents read/write, and GITHUB_REPO targets a repo the token can access."
-      : null;
+    const message = data?.message ?? "GitHub request failed.";
+    const credentialHint =
+      response.status === 401 || /bad credentials/i.test(message)
+        ? "GitHub rejected GITHUB_TOKEN. Replace the token in .env.local and restart the dev server."
+        : null;
+    const scopeHint =
+      !credentialHint &&
+      (response.status === 403 || /personal access token/i.test(message))
+        ? "Ensure the token has repo access and Contents read/write, and GITHUB_REPO targets a repo the token can access."
+        : null;
     const details = [
-      retryMessage,
+      message,
       `Status: ${response.status}`,
       `URL: ${url}`,
+      credentialHint,
       scopeHint,
     ]
       .filter(Boolean)

@@ -1,0 +1,21 @@
+{
+  "lastGeneratedAt": "2026-12-26T01:25:04.049Z",
+  "pendingDraftSlug": "automated-sites-pitfalls-solutions",
+  "pendingTopicId": "automated-sites-limits",
+  "usedTopicIds": [
+    "automated-blogging-usefulness",
+    "automated-sites-limits"
+  ],
+  "history": [
+    {
+      "topicId": "automated-blogging-usefulness",
+      "slug": "automated-blogging-technical-sites",
+      "generatedAt": "2026-12-26T00:21:27.122Z"
+    },
+    {
+      "topicId": "automated-sites-limits",
+      "slug": "automated-sites-pitfalls-solutions",
+      "generatedAt": "2026-12-26T01:25:04.049Z"
+    }
+  ]
+}

@@ -13,9 +13,12 @@ import LikeButton from "@/components/like/like-button";
 import EditPostButton from "@/components/posts/edit-post-button";
 import OpenInCursor from "@/components/posts/open-in-cursor-button";
 import { isDevMode } from "@/lib/utils/is-dev-mode";
+import { canPreviewDrafts } from "@/lib/utils/can-preview-drafts";
+import { getAdminUser } from "@/lib/utils/require-admin";
 import { getPost } from "@/app/actions/posts/get-post";
 import { useMDXComponents } from "@/mdx-components";
 import { shouldUseGithubSource } from "@/lib/posts/mdx-storage";
+import { PostStatusBadge } from "@/components/posts/post-status-badge";
 
 import CommentSection from "@/components/comments/comment-section";
 
@@ -61,7 +64,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const { slug } = await params;
-  let metadata: Record<string, string | string[] | null> | null = null;
+  let metadata: Record<string, string | string[] | boolean | null> | null =
+    null;
   const mdxModule = await loadMdxFile(slug);
 
   if (mdxModule) {
@@ -76,6 +80,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
     metadata = postData.metadata;
   } else {
+    return {
+      title: "Post Not Found",
+      description: "",
+    };
+  }
+
+  if (metadata?.draft && !(await canPreviewDrafts())) {
     return {
       title: "Post Not Found",
       description: "",
@@ -113,7 +124,10 @@ export default async function Blog({ params }: Props) {
   }
 
   const { slug } = await params;
-  let metadata: Record<string, string | string[] | null> | null = null;
+  const allowDraftPreview = await canPreviewDrafts();
+  const isAdmin = Boolean(await getAdminUser());
+  let metadata: Record<string, string | string[] | boolean | null> | null =
+    null;
   let Content: React.ComponentType<{ components?: Record<string, unknown> }> | null =
     null;
   const mdxModule = await loadMdxFile(slug);
@@ -121,12 +135,18 @@ export default async function Blog({ params }: Props) {
   if (mdxModule) {
     metadata = mdxModule.metadata;
     Content = mdxModule.default;
+    if (metadata?.draft && !allowDraftPreview) {
+      notFound();
+    }
   } else if (useGithubSource) {
     const postData = await getPost({ slug });
     if ("notFound" in postData && postData.notFound) {
       notFound();
     }
     metadata = postData.metadata;
+    if (metadata?.draft && !allowDraftPreview) {
+      notFound();
+    }
     const { default: MDXContent } = await evaluate(postData.content ?? "", {
       ...runtime,
       Fragment: React.Fragment,
@@ -168,6 +188,14 @@ export default async function Blog({ params }: Props) {
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               MDXBlog
             </span>
+            {metadata?.draft ? (
+              <div className="flex flex-col items-center gap-2">
+                <PostStatusBadge draft />
+                <p className="text-sm text-muted-foreground">
+                  This draft is hidden from the public blog.
+                </p>
+              </div>
+            ) : null}
             <h1
               id="post-title"
               className="text-4xl font-black tracking-tight sm:text-5xl md:text-6xl"
@@ -210,15 +238,15 @@ export default async function Blog({ params }: Props) {
       </section>
 
       <section className="site-container py-16 md:py-20">
-        {isDevMode() && (
+        {isDevMode() || isAdmin ? (
           <div
             className="flex flex-wrap justify-center gap-2 pb-6"
             aria-label="Developer controls"
           >
             <EditPostButton slug={slug} />
-            <OpenInCursor path={slug} />
+            {isDevMode() ? <OpenInCursor path={slug} /> : null}
           </div>
-        )}
+        ) : null}
         <article
           className="prose prose-lg mx-auto w-full max-w-4xl"
           aria-labelledby="post-title"

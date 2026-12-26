@@ -1,19 +1,28 @@
 import React from "react";
-import { createClient } from "@/utils/supabase/server";
-import { isAuthorizedAdminEmail } from "@/lib/utils/admin-auth";
+import { getAdminUser } from "@/lib/utils/require-admin";
+import { readEditorialState } from "@/lib/editorial/store";
+import { listDraftPosts } from "@/lib/editorial/posts";
 import AdminButtonsClient from "./admin-buttons-client";
 
 export async function AdminButtons() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user?.email || !isAuthorizedAdminEmail(user.email)) {
+  const user = await getAdminUser();
+  if (!user) {
     return null;
   }
 
-  return <AdminButtonsClient />;
+  let draftCount = 0;
+  try {
+    if (process.env.NODE_ENV === "production") {
+      const editorialState = await readEditorialState();
+      draftCount = editorialState.pendingDraftSlug ? 1 : 0;
+    } else {
+      draftCount = (await listDraftPosts()).length;
+    }
+  } catch (error) {
+    console.error("Unable to load draft notification count.", error);
+  }
+
+  return <AdminButtonsClient draftCount={draftCount} />;
 }
 
 // import React from "react";

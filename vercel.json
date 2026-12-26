@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/editorial/generate",
+      "schedule": "0 14 * * *"
+    }
+  ]
+}

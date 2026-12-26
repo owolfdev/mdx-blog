@@ -1,0 +1,66 @@
+{
+  "cadenceDays": 14,
+  "author": "O Wolfson",
+  "topics": [
+    {
+      "id": "automated-blogging-usefulness",
+      "brief": "Where automated blogging is useful for a technical site: drafts, updates, changelogs, and keeping a publishing habit. Include concrete limits.",
+      "categories": ["Opinion", "Productivity"],
+      "tags": ["automated-blogging", "mdxblog", "publishing"]
+    },
+    {
+      "id": "automated-sites-limits",
+      "brief": "Where automated sites fail: generic tutorials, stale facts, fake expertise, and pages written only to fill a calendar.",
+      "categories": ["Opinion", "Industry"],
+      "tags": ["automated-blogging", "quality", "editing"]
+    },
+    {
+      "id": "seo-and-ai-content",
+      "brief": "How search engines currently treat AI-assisted and automated content. Cover helpful content, manual review, and scaled content abuse using current public guidance.",
+      "categories": ["Marketing", "Web Development"],
+      "tags": ["seo", "ai-content", "google"]
+    },
+    {
+      "id": "review-before-publish",
+      "brief": "Why a paid blogging tool should draft on a cadence and wait for a human to edit and publish. Describe the review loop in practical terms.",
+      "categories": ["Productivity", "Opinion"],
+      "tags": ["review", "workflow", "automated-blogging"]
+    },
+    {
+      "id": "github-backed-mdx-publishing",
+      "brief": "Why storing blog posts as MDX in GitHub is useful for developers: history, review, ownership, and deploy previews. Include the editing tradeoffs.",
+      "categories": ["Web Development", "Code"],
+      "tags": ["github", "mdx", "git"]
+    },
+    {
+      "id": "mdx-for-generated-posts",
+      "brief": "Why MDX is a good output format for generated technical posts: metadata, components, and files that stay editable after the model drafts them.",
+      "categories": ["Web Development", "Code"],
+      "tags": ["mdx", "markdown", "generated-content"]
+    },
+    {
+      "id": "cadence-over-volume",
+      "brief": "Why a technical blog benefits from a slower cadence, such as every other week, compared with daily automated posts.",
+      "categories": ["Opinion", "Marketing"],
+      "tags": ["cadence", "seo", "automated-blogging"]
+    },
+    {
+      "id": "dogfooding-mdxblog",
+      "brief": "How MDXBlog uses its own tools: scheduled drafts, human review, and GitHub as the source of truth. Write this as a transparent product note.",
+      "categories": ["Project", "Productivity"],
+      "tags": ["mdxblog", "dogfooding", "automated-blogging"]
+    },
+    {
+      "id": "future-of-automated-publishing",
+      "brief": "The likely future of automated publishing tools for bloggers: generation plus editing, Git-backed workflows, and products that sell review rather than volume.",
+      "categories": ["Industry", "Opinion"],
+      "tags": ["future", "automated-blogging", "tools"]
+    },
+    {
+      "id": "when-human-editing-is-the-product",
+      "brief": "The editor is the product. Explain why generation is cheap, judgment is scarce, and tools that help people revise MDX posts are more valuable than auto-publish pipelines.",
+      "categories": ["Opinion", "Productivity"],
+      "tags": ["editing", "mdx", "product"]
+    }
+  ]
+}

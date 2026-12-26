@@ -20,6 +20,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/utils/cn";
+import { useTheme } from "next-themes";
 
 class MdxRuntimeErrorBoundary extends React.Component<
   { onError: (message: string) => void; children: React.ReactNode },
@@ -101,14 +102,18 @@ export function MdxPostEditor({
   const [vimEnabled, setVimEnabled] = useState(false);
   const [editorView, setEditorView] = useState<EditorView | null>(null);
   const [viewMode, setViewMode] = useState<EditorViewMode>(initialView);
+  const [mounted, setMounted] = useState(false);
   const vimSwitchId = useId();
   const mdxComponents = useMemo(() => useMDXComponents({}), []);
+  const { resolvedTheme } = useTheme();
+  const editorTheme = mounted && resolvedTheme === "dark" ? "dark" : "light";
 
   useEffect(() => {
     if (typeof window === "undefined") {
       return;
     }
 
+    setMounted(true);
     const saved = window.localStorage.getItem("mdx-playground-vim");
     setVimEnabled(saved === "true");
   }, []);
@@ -252,7 +257,7 @@ export function MdxPostEditor({
         )}
       >
         {showEditor ? (
-          <section className="flex min-h-[50vh] flex-col gap-3 rounded-2xl border border-border/60 bg-white/80 p-4 shadow-sm backdrop-blur">
+          <section className="flex min-h-[50vh] flex-col gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-sm">
             <div className="flex items-center justify-between text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               <span>Editor</span>
               {showMetadataToggle ? (
@@ -265,12 +270,12 @@ export function MdxPostEditor({
                 </button>
               ) : null}
             </div>
-            <div className="h-full overflow-hidden rounded-xl border border-border/50 bg-background">
+            <div className="h-full overflow-hidden rounded-xl border border-border/50 bg-background dark:bg-[#0f1115]">
               <CodeMirror
                 value={value}
                 height="100%"
                 minHeight="60vh"
-                theme="light"
+                theme={editorTheme}
               extensions={[
                 markdown(),
                 syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
@@ -289,17 +294,17 @@ export function MdxPostEditor({
         ) : null}
 
         {showPreview ? (
-          <section className="flex min-h-[50vh] flex-col gap-3 rounded-2xl border border-border/60 bg-white/80 p-4 shadow-sm backdrop-blur">
+          <section className="flex min-h-[50vh] flex-col gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-sm">
             <div className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               Preview
             </div>
             <div className="h-full overflow-auto rounded-xl border border-border/50 bg-background p-6">
               {compileError || runtimeError ? (
-                <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+                <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
                   {compileError ?? runtimeError}
                 </div>
               ) : Component ? (
-                <article className="prose prose-lg mx-auto w-full max-w-4xl">
+                <article className="prose prose-lg mx-auto w-full max-w-4xl dark:prose-invert">
                   <MdxRuntimeErrorBoundary
                     onError={(message) => setRuntimeError(message)}
                   >

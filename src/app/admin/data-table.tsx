@@ -42,6 +42,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import Link from "next/link";
+import { DeletePostButton } from "@/components/posts/delete-post-button";
+import { PostStatusBadge } from "@/components/posts/post-status-badge";
 
 export type Post = {
   id: string;
@@ -155,10 +157,13 @@ export const columns: ColumnDef<Post>[] = [
       const currentDate = new Date();
       currentDate.setHours(0, 0, 0, 0);
       const postDate = new Date(row.getValue("publishDate"));
-      const isDraft = row.original.draft;
-      const status =
-        postDate > currentDate || isDraft ? "unpublished" : "published";
-      return <div className="capitalize">{status}</div>;
+      if (row.original.draft) {
+        return <PostStatusBadge draft />;
+      }
+      if (postDate > currentDate) {
+        return <span className="text-sm text-muted-foreground">Scheduled</span>;
+      }
+      return <PostStatusBadge draft={false} />;
     },
     enableSorting: true,
   },
@@ -182,26 +187,32 @@ export const columns: ColumnDef<Post>[] = [
     cell: ({ row }) => {
       const post = row.original;
       return (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-8 w-8 p-0">
-              <span className="sr-only">Open menu</span>
-              <DotsHorizontalIcon className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-            <DropdownMenuItem
-              onClick={() => navigator.clipboard.writeText(post.id)}
-            >
-              Copy post ID
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link href={`/post/edit/${post.slug}`}>Edit</Link>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div className="flex items-center justify-end gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/post/edit/${post.slug}`}>Edit</Link>
+          </Button>
+          <DeletePostButton
+            slug={post.slug}
+            title={post.title}
+            draft={Boolean(post.draft)}
+          />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="h-8 w-8 p-0">
+                <span className="sr-only">Open menu</span>
+                <DotsHorizontalIcon className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+              <DropdownMenuItem
+                onClick={() => navigator.clipboard.writeText(post.id)}
+              >
+                Copy post ID
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       );
     },
   },
@@ -225,7 +236,11 @@ export function DataTable() {
       setPostsData(data);
     };
 
-    fetchData();
+    void fetchData();
+    window.addEventListener("mdxblog-posts-changed", fetchData);
+    return () => {
+      window.removeEventListener("mdxblog-posts-changed", fetchData);
+    };
   }, []);
 
   React.useEffect(() => {
